@@ -227,6 +227,18 @@
       font-size: 14px;
     }
 
+    .achievement-badge {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 3px solid #9a6a13;
+      background: #f5d477;
+      color: #47300b;
+      font: 900 13px "Trebuchet MS", sans-serif;
+      text-transform: uppercase;
+    }
+
+    .achievement-badge.hidden { display: none; }
+
     .upgrade-choices {
       display: none;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -775,6 +787,7 @@
           <div class="kanji">道場</div>
           <h2 id="overlayTitle">Enter the Dojo</h2>
           <p id="overlayText">Survive the onslaught. A new enemy clan appears every five waves.</p>
+          <div class="achievement-badge hidden" id="achievementBadge">Achievement unlocked: Fifty-Wave Champion</div>
           <div class="upgrade-choices" id="upgradeChoices"></div>
           <button id="startBtn">Start Battle</button>
           <button id="restartBtn" class="restart-btn" type="button">Restart Run</button>
@@ -818,6 +831,7 @@
     const activeAbilitiesEl = document.getElementById('activeAbilities');
     const abilityBar = document.getElementById('abilityBar');
     const abilityButtons = document.getElementById('abilityButtons');
+    const achievementBadge = document.getElementById('achievementBadge');
 
     let width = 0, height = 0, dpr = 1;
     let running = false, paused = false, awaitingUpgrade = false, last = 0, wave = 1, score = 0, kills = 0;
@@ -860,6 +874,9 @@
       normal: { name: 'Normal', enemySpeed: 1, enemyHealth: 1, enemyDamage: 1, spawnCount: 1 },
       hard: { name: 'Hard', enemySpeed: 1.2, enemyHealth: 1.2, enemyDamage: 1.2, spawnCount: 1.2 }
     };
+
+    const achievements = new Set();
+    const availableAchievements = [{ id: 'wave-50-champion', name: 'Fifty-Wave Champion' }];
 
     function loadStoredArray(key, fallback) {
       const value = localStorage.getItem(key);
@@ -1055,7 +1072,8 @@
         equippedSkin,
         difficulty,
         showControls,
-        ownedAbilities: [...ownedAbilities]
+        ownedAbilities: [...ownedAbilities],
+        achievements: [...achievements]
       };
     }
 
@@ -1071,6 +1089,10 @@
       (Array.isArray(progress.ownedAbilities) ? progress.ownedAbilities : [])
         .filter(id => abilities.some(ability => ability.id === id))
         .forEach(id => ownedAbilities.add(id));
+      achievements.clear();
+      (Array.isArray(progress.achievements) ? progress.achievements : [])
+        .filter(id => availableAchievements.some(achievement => achievement.id === id))
+        .forEach(id => achievements.add(id));
       updateCoinDisplay();
       applyControlSetting();
       updateAbilityHud();
@@ -1170,6 +1192,7 @@
       if (page === 'home') {
         menuBody.innerHTML = `
           <p class="menu-intro">Survive the waves, earn coins, and build your ninja. New enemy clans arrive every 5 waves.</p>
+          ${achievements.size ? `<p class="achievement-badge">Achievements: ${availableAchievements.filter(achievement => achievements.has(achievement.id)).map(achievement => escapeHtml(achievement.name)).join(' · ')}</p>` : ''}
           <div class="menu-grid">
             <button class="menu-option" data-menu-action="play"><strong>${running ? 'Resume' : 'Play'}</strong>${running ? `Continue wave ${wave}` : 'Enter the dojo and begin a new run.'}</button>
             <button class="menu-option" data-menu-page="settings"><strong>Settings</strong>Choose your difficulty and controls.</button>
@@ -1317,6 +1340,7 @@
       particles = [];
       overlay.classList.remove('choosing-upgrade');
       overlay.classList.remove('can-restart');
+      achievementBadge.classList.add('hidden');
       mainMenu.classList.add('hidden');
       updateHealth();
       scoreEl.textContent = '0000';
@@ -1328,15 +1352,24 @@
       animationFrame = requestAnimationFrame(loop);
     }
 
-    function endGame() {
+    function endGame(victory = false) {
       running = false;
       paused = false;
       awaitingUpgrade = false;
       overlay.classList.remove('can-restart');
       updateAbilityHud();
       overlay.classList.remove('choosing-upgrade');
-      document.getElementById('overlayTitle').textContent = 'The Dojo Claims You';
-      document.getElementById('overlayText').textContent = `You reached wave ${wave} and scored ${score.toLocaleString()} points.`;
+      if (victory) {
+        achievements.add('wave-50-champion');
+        saveProgress();
+        document.getElementById('overlayTitle').textContent = 'Victory!';
+        document.getElementById('overlayText').textContent = `You conquered all 50 waves and scored ${score.toLocaleString()} points.`;
+        achievementBadge.classList.remove('hidden');
+      } else {
+        document.getElementById('overlayTitle').textContent = 'The Dojo Claims You';
+        document.getElementById('overlayText').textContent = `You reached wave ${wave} and scored ${score.toLocaleString()} points.`;
+        achievementBadge.classList.add('hidden');
+      }
       startBtn.textContent = 'Try Again';
       overlay.classList.remove('hidden');
     }
@@ -1632,6 +1665,10 @@
       } else if (enemies.length === 0) {
         waveDelay += dt;
         if (waveDelay > 1.7) {
+          if (wave === 50) {
+            endGame(true);
+            return;
+          }
           wave++;
           score += 500;
           scoreEl.textContent = String(score).padStart(4, '0');
