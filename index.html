@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ef4a3a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white'%3E%E5%BF%8D%3C/text%3E%3C/svg%3E">
+  <title>Ninja Blasters: Dojo Wars</title>
+  <style>
+    :root {
+      --ink: #111826;
+      --cream: #f7f0dc;
+      --paper: #e9dfbd;
+      --red: #ef4a3a;
+      --gold: #edb94a;
+      --blue: #5d8cb7;
+      --green: #56a66d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,255,255,.09), transparent 24rem),
+        #1a2431;
+      color: var(--cream);
+      font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+    }
+
+    #app {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 76px 1fr;
+      padding: 14px 18px 18px;
+      gap: 10px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .seal {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      border: 5px solid var(--ink);
+      outline: 3px solid var(--cream);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--red);
+      box-shadow: 0 5px 0 rgba(0,0,0,.22);
+      transform: rotate(-4deg);
+      color: white;
+      font-size: 28px;
+      text-shadow: 2px 2px 0 #9e2d25;
+    }
+
+    h1 {
+      margin: 0;
+      line-height: .82;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: clamp(20px, 2.5vw, 39px);
+      text-shadow: 3px 3px 0 #0c1119;
+      white-space: nowrap;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--gold);
+      font-size: .58em;
+      letter-spacing: 5px;
+      margin-top: 8px;
+    }
+
+    .top-center {
+      text-align: center;
+      align-self: start;
+    }
+
+    .wave-label {
+      font-family: "Trebuchet MS", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: #baaF8e;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+
+    .wave-number {
+      color: var(--gold);
+      font-size: 36px;
+      line-height: 1;
+      text-shadow: 3px 3px 0 #0c1119;
+    }
+
+    .top-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .stat {
+      text-align: right;
+    }
+
+    .stat-label {
+      display: block;
+      color: #baaF8e;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .health {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      margin-top: 5px;
+      min-width: 116px;
+    }
+
+    .health-track {
+      width: 116px;
+      height: 13px;
+      border: 2px solid #0d1420;
+      background: #53606a;
+      box-shadow: 2px 2px 0 rgba(0,0,0,.35);
+    }
+
+    .health-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #df3f36, #ef7b55);
+      transition: width .18s;
+    }
+
+    .health-text {
+      color: var(--cream);
+      font: 900 10px "Trebuchet MS", sans-serif;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    main {
+      position: relative;
+      min-height: 0;
+      border: 7px solid #0d1420;
+      outline: 3px solid #baaF8e;
+      background: #c7b58c;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      background: rgba(13,20,32,.68);
+      backdrop-filter: blur(3px);
+      transition: opacity .25s;
+    }
+
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: min(480px, 86%);
+      text-align: center;
+      color: var(--ink);
+      background: var(--cream);
+      border: 7px solid var(--ink);
+      box-shadow: 12px 12px 0 var(--red);
+      padding: 28px 32px 24px;
+      transform: rotate(-1deg);
+    }
+
+    .card .kanji {
+      color: var(--red);
+      font-size: 54px;
+      line-height: 1;
+    }
+
+    .card h2 {
+      margin: 8px 0 6px;
+      text-transform: uppercase;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: .95;
+    }
+
+    .card p {
+      margin: 12px 0 20px;
+      font-family: "Trebuchet MS", sans-serif;
+      font-weight: 800;
+      color: #59616a;
+      font-size: 14px;
+    }
+
+    .upgrade-choices {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .upgrade-card {
+      min-height: 132px;
+      padding: 14px 8px;
+      background: #e6d9b8;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 #a99a78;
+      letter-spacing: 0;
+      text-transform: none;
+      font: 900 14px "Trebuchet MS", sans-serif;
+    }
+
+    .upgrade-card:hover {
+      background: #f3e7c7;
+      transform: translateY(-3px);
+    }
+
+    .upgrade-card strong {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--red);
+      font: 20px Impact, "Arial Black", sans-serif;
+      text-transform: uppercase;
+    }
+
+    #overlay.choosing-upgrade .card {
+      width: min(660px, 94%);
+      transform: none;
+    }
+
+    #overlay.choosing-upgrade .upgrade-choices {
+      display: grid;
+    }
+
+    #overlay.choosing-upgrade #startBtn {
+      display: none;
+    }
+
+    #overlay.can-restart .restart-btn { display: inline-block; }
+    #overlay.can-restart .card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #overlay.can-restart #overlayText { margin-bottom: 4px; }
+
+    .restart-btn {
+      display: none;
+      padding: 10px 20px;
+      background: #273448;
+      box-shadow: 0 5px 0 #111826;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 0;
+      background: var(--red);
+      color: white;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #9e3028;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #9e3028;
+    }
+
+    .controls {
+      position: absolute;
+      left: 18px;
+      bottom: 16px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .key {
+      height: 30px;
+      min-width: 30px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(17,24,38,.75);
+      background: rgba(247,240,220,.82);
+      color: var(--ink);
+      font: 900 11px "Trebuchet MS", sans-serif;
+      box-shadow: 2px 2px 0 rgba(17,24,38,.45);
+    }
+
+    .enemy-toast {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      z-index: 4;
+      transform: translate(-50%, -120px);
+      background: var(--ink);
+      color: var(--cream);
+      border: 3px solid var(--gold);
+      padding: 9px 18px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: transform .35s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .enemy-toast.show { transform: translate(-50%, 0); }
+
+    #mainMenu {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at center, rgba(91,59,43,.62), rgba(11,17,26,.96) 72%),
+        #111826;
+    }
+
+    #mainMenu.hidden { display: none; }
+
+    .menu-panel {
+      width: min(920px, 96vw);
+      max-height: 94vh;
+      overflow: auto;
+      padding: clamp(20px, 4vw, 40px);
+      color: var(--ink);
+      background: var(--cream);
+      border: 7px solid #0d1420;
+      box-shadow: 12px 12px 0 var(--red);
+    }
+
+    .menu-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 3px solid #c9b991;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .menu-heading h2 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .menu-coins {
+      flex: 0 0 auto;
+      color: #88510d;
+      font-size: 19px;
+      text-align: right;
+    }
+
+    .menu-intro {
+      margin: 0 0 20px;
+      color: #59616a;
+      font: 800 15px/1.5 "Trebuchet MS", sans-serif;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .menu-option, .menu-item {
+      color: var(--ink);
+      background: #e6d9b8;
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 #a99a78;
+      font: 900 14px "Trebuchet MS", sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+      padding: 15px 12px;
+    }
+
+    .menu-option { min-height: 104px; }
+    .menu-option strong, .menu-item strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--red);
+      font: 22px Impact, "Arial Black", sans-serif;
+      text-transform: uppercase;
+    }
+
+    .menu-option:hover, .menu-item:hover:not(:disabled) {
+      background: #f3e7c7;
+      transform: translateY(-2px);
+    }
+
+    .menu-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-item {
+      display: flex;
+      min-height: 128px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .menu-item small {
+      display: block;
+      margin: 4px 0 9px;
+      color: #59616a;
+      font: 700 12px/1.35 "Trebuchet MS", sans-serif;
+    }
+
+    .menu-item:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+      box-shadow: 0 3px 0 #a99a78;
+    }
+
+    .menu-back {
+      margin-top: 20px;
+      padding: 10px 18px;
+      font-size: 15px;
+    }
+
+    .menu-open-btn {
+      padding: 8px 11px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      box-shadow: 0 3px 0 #9e3028;
+    }
+
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at center, rgba(91,59,43,.62), rgba(11,17,26,.96) 72%),
+        #111826;
+    }
+
+    #authScreen.hidden { display: none; }
+
+    .auth-panel {
+      width: min(520px, 96vw);
+      padding: clamp(22px, 5vw, 40px);
+      color: var(--ink);
+      background: var(--cream);
+      border: 7px solid #0d1420;
+      box-shadow: 12px 12px 0 var(--red);
+    }
+
+    .auth-panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 6vw, 40px);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .auth-panel p {
+      color: #59616a;
+      font: 800 14px/1.45 "Trebuchet MS", sans-serif;
+    }
+
+    .auth-account-list, .auth-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .auth-account {
+      width: 100%;
+      color: var(--ink);
+      background: #e6d9b8;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 #a99a78;
+      text-align: left;
+      font: 900 16px "Trebuchet MS", sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .auth-form label {
+      display: grid;
+      gap: 5px;
+      color: var(--ink);
+      font: 900 13px "Trebuchet MS", sans-serif;
+    }
+
+    .auth-form input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 2px solid #9a8b6a;
+      background: white;
+      color: var(--ink);
+      font: 700 16px "Trebuchet MS", sans-serif;
+    }
+
+    .password-requirements {
+      padding: 10px 12px;
+      border: 2px solid #c9b991;
+      background: #f0e7cf;
+      color: var(--ink);
+      font: 800 12px/1.45 "Trebuchet MS", sans-serif;
+    }
+
+    .password-requirements strong { display: block; }
+    .password-requirements p { margin: 3px 0; }
+    .password-requirements ul { margin: 4px 0 0; padding: 0; list-style: none; }
+    .password-requirements li::before { content: "○ "; font-weight: 900; }
+    .password-requirements li.met { color: #287044; }
+    .password-requirements li.met::before { content: "✓ "; }
+    .password-requirements li.unmet { color: #a42e28; }
+    .password-requirements li.unmet::before { content: "✗ "; }
+
+    .password-field {
+      display: flex;
+      gap: 7px;
+    }
+
+    .password-visibility {
+      flex: 0 0 auto;
+      min-width: 116px;
+      padding: 8px 10px;
+      background: #273448;
+      box-shadow: 0 4px 0 #111826;
+      font: 900 12px "Trebuchet MS", sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .auth-actions button { padding: 10px 15px; font-size: 15px; }
+
+    .auth-secondary {
+      background: #273448;
+      box-shadow: 0 5px 0 #111826;
+    }
+
+    .auth-error {
+      min-height: 20px;
+      margin: 4px 0 0;
+      color: #a42e28 !important;
+      font-weight: 900 !important;
+    }
+
+    .skin-swatch {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 8px;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--skin-body) 50%, var(--skin-accent) 50%);
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #c9b991;
+      font: 800 15px "Trebuchet MS", sans-serif;
+    }
+
+    .settings-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+    .settings-buttons .menu-item { min-height: 0; padding: 9px 12px; }
+    .settings-buttons .selected { background: var(--gold); }
+
+    .active-abilities {
+      position: absolute;
+      right: 18px;
+      bottom: 60px;
+      z-index: 3;
+      color: #fff3c6;
+      text-align: right;
+      text-shadow: 1px 2px #111826;
+      font: 900 12px/1.4 "Trebuchet MS", sans-serif;
+      pointer-events: none;
+    }
+
+    .ability-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateX(-50%);
+      padding: 7px 10px;
+      background: rgba(13,20,32,.82);
+      border: 2px solid rgba(237,185,74,.8);
+      box-shadow: 0 3px 0 rgba(0,0,0,.35);
+    }
+
+    .ability-bar.hidden { display: none; }
+
+    .ability-icon {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 7px;
+      min-width: 106px;
+      padding: 5px 8px;
+      border: 2px solid #e6d9b8;
+      background: #e6d9b8;
+      color: var(--ink);
+      box-shadow: 0 3px 0 #9e3028;
+      text-align: left;
+      letter-spacing: 0;
+      text-transform: none;
+      font: 900 10px/1.15 "Trebuchet MS", sans-serif;
+    }
+
+    .ability-icon:hover:not(:disabled) { background: #fff0c8; }
+    .ability-icon:disabled { opacity: .58; cursor: default; }
+
+    .ability-symbol {
+      grid-row: 1 / 3;
+      font-size: 23px;
+    }
+
+    .ability-name { white-space: nowrap; }
+    .ability-status { color: #59616a; white-space: nowrap; }
+    .ability-hotkey {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      min-width: 17px;
+      padding: 2px 3px;
+      border: 1px solid rgba(17,24,38,.5);
+      background: rgba(247,240,220,.9);
+      color: var(--ink);
+      text-align: center;
+      font: 900 9px "Trebuchet MS", sans-serif;
+    }
+
+    .ability-icon { position: relative; padding-right: 25px; }
+
+    .ability-icon.active {
+      border-color: #77cf87;
+      background: #d7edcf;
+    }
+
+    .ability-icon.cooling .ability-status { color: #9e3028; }
+
+    body.hide-controls .controls { display: none; }
+
+    @media (max-width: 700px) {
+      #app { grid-template-rows: 60px 1fr; padding: 7px; gap: 5px; }
+      header { grid-template-columns: 1fr auto auto; }
+      .seal { width: 46px; height: 46px; flex-basis: 46px; font-size: 21px; }
+      h1 { font-size: 16px; }
+      h1 span { letter-spacing: 2px; }
+      .top-center { padding: 0 8px; }
+      .wave-number { font-size: 26px; }
+      .top-right { gap: 8px; }
+      .top-right .stat:first-child { display: none; }
+      .top-right .stat:nth-child(2) { display: none; }
+      .health { min-width: 82px; }
+      .health-track { width: 82px; }
+      main { border-width: 4px; }
+      .controls { display: none; }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .menu-heading { align-items: flex-start; }
+      .menu-coins { font-size: 15px; }
+      .ability-bar { bottom: 8px; gap: 4px; padding: 5px; }
+      .ability-icon { min-width: 0; padding: 4px 24px 4px 4px; column-gap: 4px; }
+      .ability-symbol { font-size: 19px; }
+      .ability-name, .ability-status { font-size: 9px; }
+      .active-abilities { right: 8px; bottom: 54px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <div class="seal">忍</div>
+        <h1>Ninja Blasters <span>Dojo Wars</span></h1>
+      </div>
+      <div class="top-center">
+        <div class="wave-label">Current wave</div>
+        <div class="wave-number" id="wave">01</div>
+      </div>
+      <div class="top-right">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="score">0000</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Coins</span>
+          <span class="stat-value" id="coins">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Health</span>
+          <div class="health" id="health"></div>
+        </div>
+        <button id="menuBtn" class="menu-open-btn" type="button">Menu</button>
+      </div>
+    </header>
+    <main id="arena">
+      <canvas id="game"></canvas>
+      <div class="controls">
+        <div class="key">WASD</div>
+        <div class="key">MOVE</div>
+        <div class="key">SPACE</div>
+        <div class="key">BLAST</div>
+        <div class="key">P / ESC</div>
+        <div class="key">PAUSE</div>
+      </div>
+      <div class="active-abilities" id="activeAbilities"></div>
+      <div class="ability-bar hidden" id="abilityBar">
+        <div id="abilityButtons" style="display:flex;gap:8px"></div>
+      </div>
+      <div class="enemy-toast" id="toast">Wave 5 · New Enemy</div>
+      <div id="overlay">
+        <div class="card">
+          <div class="kanji">道場</div>
+          <h2 id="overlayTitle">Enter the Dojo</h2>
+          <p id="overlayText">Survive the onslaught. A new enemy clan appears every five waves.</p>
+          <div class="upgrade-choices" id="upgradeChoices"></div>
+          <button id="startBtn">Start Battle</button>
+          <button id="restartBtn" class="restart-btn" type="button">Restart Run</button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="authScreen">
+    <section class="auth-panel" aria-live="polite">
+      <h2>Ninja Blasters</h2>
+      <div id="authBody"></div>
+    </section>
+  </div>
+  <div id="mainMenu">
+    <section class="menu-panel">
+      <header class="menu-heading">
+        <h2>Ninja Blasters<br>Dojo Wars</h2>
+        <div class="menu-coins">🪙 <span id="menuCoins">0</span> coins</div>
+      </header>
+      <div id="menuBody"></div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const arena = document.getElementById('arena');
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('startBtn');
+    const waveEl = document.getElementById('wave');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const healthEl = document.getElementById('health');
+    const toast = document.getElementById('toast');
+    const upgradeChoices = document.getElementById('upgradeChoices');
+    const mainMenu = document.getElementById('mainMenu');
+    const authScreen = document.getElementById('authScreen');
+    const authBody = document.getElementById('authBody');
+    const menuBody = document.getElementById('menuBody');
+    const menuCoins = document.getElementById('menuCoins');
+    const activeAbilitiesEl = document.getElementById('activeAbilities');
+    const abilityBar = document.getElementById('abilityBar');
+    const abilityButtons = document.getElementById('abilityButtons');
+
+    let width = 0, height = 0, dpr = 1;
+    let running = false, paused = false, awaitingUpgrade = false, last = 0, wave = 1, score = 0, kills = 0;
+    let animationFrame = 0;
+    let spawnLeft = 0, spawnTimer = 0, waveDelay = 0;
+    let keys = {}, mouse = { x: 0, y: 0, down: false };
+    let enemies = [], projectiles = [], particles = [];
+
+    const types = [
+      { unlock: 1, name: 'Black Belt', color: '#1b2533', accent: '#e64b3c', speed: 48, hp: 1, r: 17, points: 100, weapon: 'katana' },
+      { unlock: 5, name: 'Shadow Runner', color: '#4f5660', accent: '#80b7d8', speed: 82, hp: 1, r: 13, points: 180, weapon: 'dual-daggers' },
+      { unlock: 10, name: 'Kunai Archer', color: '#6a4b3b', accent: '#edb94a', speed: 38, hp: 2, r: 16, points: 260, weapon: 'bow' },
+      { unlock: 15, name: 'Iron Oni', color: '#722f31', accent: '#b8a37a', speed: 30, hp: 4, r: 24, points: 420, weapon: 'club' },
+      { unlock: 20, name: 'Storm Mystic', color: '#4d4775', accent: '#9b83d6', speed: 56, hp: 3, r: 18, points: 560, weapon: 'staff' }
+    ];
+
+    const bossAttacks = [
+      { weapon: 'shuriken', name: 'Shuriken Volley' },
+      { weapon: 'katana', name: 'Katana Dash' },
+      { weapon: 'swords', name: 'Sweeping Swords' },
+      { weapon: 'staff', name: 'Staff Shockwave' }
+    ];
+
+    const abilities = [
+      { id: 'speed', name: 'Swift Feet', description: 'Move 50% faster for 1 minute.', icon: '⚡', key: 'Q', cost: 1000 },
+      { id: 'power', name: 'Heavy Throw', description: 'Deal double shuriken damage for 1 minute.', icon: '💥', key: 'E', cost: 3000 },
+      { id: 'triple', name: 'Triple Shuriken', description: 'Fire 3 shurikens per shot for 1 minute.', icon: '✴️', key: 'R', cost: 5000 }
+    ];
+
+    const skins = [
+      { id: 'dojo', name: 'Dojo Spirit', body: '#176878', accent: '#ffd34d', headband: '#e44b3d', cost: 0 },
+      { id: 'crimson', name: 'Crimson Ninja', body: '#862f3c', accent: '#e7d8bd', headband: '#f0b94e', cost: 500 },
+      { id: 'jade', name: 'Jade Guardian', body: '#35694e', accent: '#d8c88c', headband: '#b84136', cost: 1500 },
+      { id: 'storm', name: 'Storm Walker', body: '#454a7b', accent: '#b9a2df', headband: '#e9e9df', cost: 3000 },
+      { id: 'gold', name: 'Golden Dragon', body: '#8a6025', accent: '#f5dc7a', headband: '#8d3029', cost: 5000 }
+    ];
+
+    const difficultyModes = {
+      easy: { name: 'Easy', enemySpeed: .8, enemyHealth: .8, enemyDamage: .75, spawnCount: .8 },
+      normal: { name: 'Normal', enemySpeed: 1, enemyHealth: 1, enemyDamage: 1, spawnCount: 1 },
+      hard: { name: 'Hard', enemySpeed: 1.2, enemyHealth: 1.2, enemyDamage: 1.2, spawnCount: 1.2 }
+    };
+
+    function loadStoredArray(key, fallback) {
+      const value = localStorage.getItem(key);
+      if (!value) return fallback;
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (error) {
+        console.error(`Could not read saved ${key}.`, error);
+        return fallback;
+      }
+    }
+
+    function loadStoredObject(key, fallback) {
+      const value = localStorage.getItem(key);
+      if (!value) return fallback;
+      try {
+        const parsed = JSON.parse(value);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
+      } catch (error) {
+        console.error(`Could not read saved ${key}.`, error);
+        return fallback;
+      }
+    }
+
+    let coins = Math.max(0, Number(localStorage.getItem('dojoCoins')) || 0);
+    let ownedSkins = new Set(loadStoredArray('dojoOwnedSkins', ['dojo']).filter(id => skins.some(skin => skin.id === id)));
+    ownedSkins.add('dojo');
+    let equippedSkin = localStorage.getItem('dojoEquippedSkin') || 'dojo';
+    if (!ownedSkins.has(equippedSkin)) equippedSkin = 'dojo';
+    let difficulty = localStorage.getItem('dojoDifficulty') || 'normal';
+    if (!difficultyModes[difficulty]) difficulty = 'normal';
+    let showControls = localStorage.getItem('dojoShowControls') !== 'false';
+    const abilityTimers = { speed: 0, power: 0, triple: 0 };
+    const abilityCooldowns = { speed: 0, power: 0, triple: 0 };
+    const ownedAbilities = new Set(loadStoredArray('dojoOwnedAbilities', []).filter(id => abilities.some(ability => ability.id === id)));
+    const accounts = loadStoredObject('dojoAccounts', {});
+    let currentAccount = null;
+    let selectedLoginAccount = null;
+    let lastAbilityHud = '';
+    let menuPage = 'home';
+
+    const player = { x: 0, y: 0, r: 16, speed: 210, damage: 5, hp: 100, maxHp: 100, angle: 0, fireTimer: 0, invulnerable: 0 };
+
+    function resize() {
+      const rect = arena.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!player.x) { player.x = width / 2; player.y = height / 2; }
+      player.x = Math.min(Math.max(player.r, player.x), width - player.r);
+      player.y = Math.min(Math.max(player.r, player.y), height - player.r);
+    }
+
+    function availableTypes() {
+      return types.filter(t => t.unlock <= wave);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function knownAccounts() {
+      return Object.entries(accounts).filter(([, account]) =>
+        account && typeof account.username === 'string' &&
+        typeof account.salt === 'string' && typeof account.passwordHash === 'string'
+      );
+    }
+
+    function setPasswordVisibility(button, visible) {
+      const input = button.closest('.password-field')?.querySelector('input[name="password"]');
+      if (!input) return;
+      input.type = visible ? 'text' : 'password';
+      button.textContent = visible ? 'Hide' : 'Hold to show';
+      button.setAttribute('aria-label', visible ? 'Release to hide password' : 'Hold to show password');
+      button.setAttribute('aria-pressed', String(visible));
+    }
+
+    function updatePasswordRequirements() {
+      const form = authBody.querySelector('form[data-auth-mode="create"]');
+      if (!form) return;
+      const password = form.elements.password.value;
+      const checks = {
+        length: password.length >= 8 && password.length <= 23,
+        'letters-numbers': password.length > 0 && /^[A-Za-z0-9]+$/.test(password)
+      };
+      Object.entries(checks).forEach(([rule, met]) => {
+        const item = authBody.querySelector(`[data-password-rule="${rule}"]`);
+        item.classList.toggle('met', met);
+        item.classList.toggle('unmet', !met);
+      });
+      const allMet = Object.values(checks).every(Boolean);
+      document.getElementById('passwordRequirementsStatus').textContent =
+        allMet ? 'All password requirements met.' : 'Password requirements not met yet.';
+      form.elements.password.setAttribute('aria-invalid', String(!allMet));
+    }
+
+    function hideVisiblePasswords() {
+      authBody.querySelectorAll('[data-password-visibility][aria-pressed="true"]')
+        .forEach(button => setPasswordVisibility(button, false));
+    }
+
+    function renderAuth(mode = 'choose') {
+      const entries = knownAccounts();
+      if (mode === 'create') {
+        authBody.innerHTML = `
+          <p>Create a local account to save your coins, skins, settings, and ability unlocks in this browser.</p>
+          <form class="auth-form" data-auth-mode="create">
+            <label>Username<input name="username" type="text" minlength="3" maxlength="20" autocomplete="username" required></label>
+            <label>Password<div class="password-field">
+              <input id="authPassword" name="password" type="password" minlength="8" maxlength="23" pattern="[A-Za-z0-9]{8,23}" title="Use 8 to 23 letters and numbers only." autocomplete="new-password" required>
+              <button type="button" class="password-visibility" data-password-visibility aria-controls="authPassword" aria-label="Hold to show password" aria-pressed="false">Hold to show</button>
+            </div></label>
+            <div class="password-requirements" id="passwordRequirements" aria-live="polite">
+              <strong>Password requirements</strong>
+              <p id="passwordRequirementsStatus">Not met yet</p>
+              <ul>
+                <li data-password-rule="length" class="unmet">8 to 23 characters</li>
+                <li data-password-rule="letters-numbers" class="unmet">Letters and numbers only</li>
+              </ul>
+            </div>
+            <p class="auth-error" id="authError"></p>
+            <div class="auth-actions">
+              <button type="submit">Create Account</button>
+              ${entries.length ? '<button class="auth-secondary" type="button" data-auth-action="choose">Back to Login</button>' : ''}
+            </div>
+          </form>
+        `;
+        updatePasswordRequirements();
+        return;
+      }
+
+      if (mode === 'login' && selectedLoginAccount && accounts[selectedLoginAccount]) {
+        const username = accounts[selectedLoginAccount].username;
+        authBody.innerHTML = `
+          <p>Enter the password for <strong>${escapeHtml(username)}</strong>.</p>
+          <form class="auth-form" data-auth-mode="login">
+            <label>Password<div class="password-field">
+              <input id="authPassword" name="password" type="password" autocomplete="current-password" required autofocus>
+              <button type="button" class="password-visibility" data-password-visibility aria-controls="authPassword" aria-label="Hold to show password" aria-pressed="false">Hold to show</button>
+            </div></label>
+            <p class="auth-error" id="authError"></p>
+            <div class="auth-actions">
+              <button type="submit">Log In</button>
+              <button class="auth-secondary" type="button" data-auth-action="choose">Back</button>
+            </div>
+          </form>
+        `;
+        authBody.querySelector('input[name="password"]').focus();
+        return;
+      }
+
+      selectedLoginAccount = null;
+      authBody.innerHTML = `
+        <p>Log in to your local account or create one. Your account is saved only in this browser.</p>
+        ${entries.length ? `<div class="auth-account-list"><strong>Choose an account</strong>${entries.map(([key, account]) =>
+          `<button type="button" class="auth-account" data-auth-account="${escapeHtml(key)}">${escapeHtml(account.username)}</button>`
+        ).join('')}</div>` : '<p>No accounts yet. Create one to enter the dojo.</p>'}
+        <div class="auth-actions"><button type="button" data-auth-action="create">Create Account</button></div>
+      `;
+    }
+
+    function bytesToBase64(bytes) {
+      return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    }
+
+    async function hashPassword(password, salt) {
+      if (!crypto.subtle) throw new Error('Secure password hashing is unavailable in this browser context.');
+      const key = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits']
+      );
+      const hash = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' },
+        key,
+        256
+      );
+      return bytesToBase64(new Uint8Array(hash));
+    }
+
+    function getProgressSnapshot() {
+      return {
+        coins,
+        ownedSkins: [...ownedSkins],
+        equippedSkin,
+        difficulty,
+        showControls,
+        ownedAbilities: [...ownedAbilities]
+      };
+    }
+
+    function applyAccountProgress(progress = {}) {
+      coins = Math.max(0, Number(progress.coins) || 0);
+      ownedSkins = new Set((Array.isArray(progress.ownedSkins) ? progress.ownedSkins : ['dojo'])
+        .filter(id => skins.some(skin => skin.id === id)));
+      ownedSkins.add('dojo');
+      equippedSkin = ownedSkins.has(progress.equippedSkin) ? progress.equippedSkin : 'dojo';
+      difficulty = difficultyModes[progress.difficulty] ? progress.difficulty : 'normal';
+      showControls = progress.showControls !== false;
+      ownedAbilities.clear();
+      (Array.isArray(progress.ownedAbilities) ? progress.ownedAbilities : [])
+        .filter(id => abilities.some(ability => ability.id === id))
+        .forEach(id => ownedAbilities.add(id));
+      updateCoinDisplay();
+      applyControlSetting();
+      updateAbilityHud();
+    }
+
+    function finishLogin(accountKey) {
+      currentAccount = accountKey;
+      applyAccountProgress(accounts[accountKey].progress);
+      authScreen.classList.add('hidden');
+      renderMenu('home');
+      mainMenu.classList.remove('hidden');
+    }
+
+    async function submitAuthForm(form) {
+      const errorEl = document.getElementById('authError');
+      const mode = form.dataset.authMode;
+      const password = form.elements.password.value;
+      if (mode === 'create') {
+        const username = form.elements.username.value.trim();
+        const accountKey = username.toLowerCase();
+        if (!/^[a-zA-Z0-9_-]{3,20}$/.test(username)) {
+          errorEl.textContent = 'Use 3–20 letters, numbers, underscores, or hyphens for your username.';
+          return;
+        }
+        if (!/^[A-Za-z0-9]{8,23}$/.test(password)) {
+          errorEl.textContent = 'Your password must be 8–23 letters and numbers only.';
+          return;
+        }
+        if (accounts[accountKey]) {
+          errorEl.textContent = 'That username already exists in this browser.';
+          return;
+        }
+        try {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const passwordHash = await hashPassword(password, salt);
+          const isFirstAccount = knownAccounts().length === 0;
+          accounts[accountKey] = {
+            username,
+            salt: bytesToBase64(salt),
+            passwordHash,
+            progress: isFirstAccount ? getProgressSnapshot() : {}
+          };
+          localStorage.setItem('dojoAccounts', JSON.stringify(accounts));
+          finishLogin(accountKey);
+        } catch (error) {
+          console.error('Could not create the local account.', error);
+          errorEl.textContent = error.message || 'The account could not be created.';
+        }
+        return;
+      }
+
+      const account = accounts[selectedLoginAccount];
+      if (!account) {
+        renderAuth('choose');
+        return;
+      }
+      try {
+        const savedSalt = Uint8Array.from(atob(account.salt), character => character.charCodeAt(0));
+        const passwordHash = await hashPassword(password, savedSalt);
+        if (passwordHash !== account.passwordHash) {
+          errorEl.textContent = 'That password is not correct.';
+          return;
+        }
+        finishLogin(selectedLoginAccount);
+      } catch (error) {
+        console.error('Could not log in to the local account.', error);
+        errorEl.textContent = error.message || 'Login could not be completed.';
+      }
+    }
+
+    function saveProgress() {
+      if (!currentAccount || !accounts[currentAccount]) return;
+      accounts[currentAccount].progress = getProgressSnapshot();
+      localStorage.setItem('dojoAccounts', JSON.stringify(accounts));
+    }
+
+    function updateCoinDisplay() {
+      const formatted = coins.toLocaleString();
+      coinsEl.textContent = formatted;
+      menuCoins.textContent = formatted;
+    }
+
+    function addCoins(amount) {
+      coins += amount;
+      saveProgress();
+      updateCoinDisplay();
+      if (!mainMenu.classList.contains('hidden') && menuPage === 'shop') renderMenu('shop');
+    }
+
+    function applyControlSetting() {
+      document.body.classList.toggle('hide-controls', !showControls);
+    }
+
+    function renderMenu(page = 'home') {
+      menuPage = page;
+      updateCoinDisplay();
+      if (page === 'home') {
+        menuBody.innerHTML = `
+          <p class="menu-intro">Survive the waves, earn coins, and build your ninja. New enemy clans arrive every 5 waves.</p>
+          <div class="menu-grid">
+            <button class="menu-option" data-menu-action="play"><strong>${running ? 'Resume' : 'Play'}</strong>${running ? `Continue wave ${wave}` : 'Enter the dojo and begin a new run.'}</button>
+            <button class="menu-option" data-menu-page="settings"><strong>Settings</strong>Choose your difficulty and controls.</button>
+            <button class="menu-option" data-menu-page="shop"><strong>Shop</strong>Unlock abilities for your battles.</button>
+            <button class="menu-option" data-menu-page="skins"><strong>Skins</strong>Unlock colors and equip your look.</button>
+            ${running ? '<button class="menu-option" data-menu-action="restart"><strong>Restart Run</strong>Start again from wave one.</button>' : ''}
+          </div>
+        `;
+      } else if (page === 'shop') {
+        menuBody.innerHTML = `
+          <p class="menu-intro">Unlock an ability once, then activate it in battle for 60 seconds. Each use has a 200-second cooldown. Earn 10 coins per enemy, 200 for each of the first 2 bosses, and 500 for every boss after that.</p>
+          <div class="menu-content">${abilities.map(ability => `
+            <button class="menu-item" data-ability-id="${ability.id}" ${ownedAbilities.has(ability.id) || coins < ability.cost ? 'disabled' : ''}>
+              <span>${ability.icon}</span>
+              <strong>${ability.name}</strong><small>${ability.description}</small>
+              <span>${ownedAbilities.has(ability.id) ? 'Unlocked' : `Unlock · ${ability.cost.toLocaleString()} coins`}</span>
+            </button>
+          `).join('')}</div>
+          <button class="menu-back" data-menu-page="home">Back</button>
+        `;
+      } else if (page === 'skins') {
+        menuBody.innerHTML = `
+          <p class="menu-intro">Unlock a new palette once, then equip it whenever you like.</p>
+          <div class="menu-content">${skins.map(skin => {
+            const owned = ownedSkins.has(skin.id);
+            const equipped = equippedSkin === skin.id;
+            const label = equipped ? 'Equipped' : owned ? 'Equip' : `Unlock · ${skin.cost.toLocaleString()} coins`;
+            return `<button class="menu-item" data-skin-id="${skin.id}" ${equipped || (!owned && coins < skin.cost) ? 'disabled' : ''}>
+              <span class="skin-swatch" style="--skin-body:${skin.body};--skin-accent:${skin.accent}"></span>
+              <strong>${skin.name}</strong><small>${label}</small>
+            </button>`;
+          }).join('')}</div>
+          <button class="menu-back" data-menu-page="home">Back</button>
+        `;
+      } else {
+        menuBody.innerHTML = `
+          <p class="menu-intro">Adjust the challenge and choose whether control hints appear in the arena.</p>
+          <div class="settings-row"><span>Difficulty</span><div class="settings-buttons">
+            ${Object.entries(difficultyModes).map(([id, mode]) => `<button class="menu-item ${difficulty === id ? 'selected' : ''}" data-difficulty="${id}">${mode.name}</button>`).join('')}
+          </div></div>
+          <div class="settings-row"><span>Show control hints</span><button class="menu-item" data-toggle-controls>${showControls ? 'On' : 'Off'}</button></div>
+          <button class="menu-back" data-menu-page="home">Back</button>
+        `;
+      }
+    }
+
+    function openMenu() {
+      if (awaitingUpgrade) return;
+      if (running) {
+        paused = true;
+        mouse.down = false;
+        Object.keys(keys).forEach(key => keys[key] = false);
+        overlay.classList.add('hidden');
+      }
+      updateAbilityHud();
+      renderMenu('home');
+      mainMenu.classList.remove('hidden');
+    }
+
+    function updateAbilityHud() {
+      const unlocked = abilities.filter(ability => ownedAbilities.has(ability.id));
+      abilityBar.classList.toggle('hidden', !running || unlocked.length === 0);
+      const active = unlocked
+        .filter(ability => abilityTimers[ability.id] > 0)
+        .map(ability => `${ability.name}: ${Math.ceil(abilityTimers[ability.id])}s`);
+      activeAbilitiesEl.textContent = active.join('  ·  ');
+      const state = unlocked.map(ability => {
+        const timer = Math.ceil(abilityTimers[ability.id]);
+        const cooldown = Math.ceil(abilityCooldowns[ability.id]);
+        return `${ability.id}:${timer > 0 ? `active-${timer}` : cooldown > 0 ? `cooldown-${cooldown}` : 'ready'}`;
+      }).join('|');
+      const key = `${running}:${unlocked.map(ability => ability.id).join(',')}:${state}`;
+      if (key === lastAbilityHud) return;
+      lastAbilityHud = key;
+      abilityButtons.innerHTML = unlocked.map(ability => {
+        const activeTime = Math.ceil(abilityTimers[ability.id]);
+        const cooldown = Math.ceil(abilityCooldowns[ability.id]);
+        const isCooling = cooldown > 0;
+        const status = activeTime > 0 ? `Active ${activeTime}s` : isCooling ? `Cooldown ${cooldown}s` : 'Ready';
+        const disabled = !running || paused || awaitingUpgrade || activeTime > 0 || isCooling;
+        const stateClass = activeTime > 0 ? 'active' : isCooling ? 'cooling' : '';
+        return `<button type="button" class="ability-icon ${stateClass}" data-activate-ability="${ability.id}" aria-label="${ability.name}: ${status}" ${disabled ? 'disabled' : ''}>
+            <kbd class="ability-hotkey">${ability.key}</kbd>
+          <span class="ability-symbol" aria-hidden="true">${ability.icon}</span>
+          <span class="ability-name">${ability.name}</span>
+          <span class="ability-status">${status}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function activateAbility(id) {
+      const ability = abilities.find(item => item.id === id);
+      if (!running || paused || awaitingUpgrade || !ability || !ownedAbilities.has(id)) return false;
+      if (abilityTimers[id] > 0 || abilityCooldowns[id] > 0) return false;
+      abilityTimers[id] = 60;
+      abilityCooldowns[id] = 200;
+      updateAbilityHud();
+      return true;
+    }
+
+    function updateHealth() {
+      const hp = Math.max(0, player.hp);
+      healthEl.innerHTML = `
+        <div class="health-track"><div class="health-fill" style="width:${hp / player.maxHp * 100}%"></div></div>
+        <div class="health-text">${hp} / ${player.maxHp} HP</div>
+      `;
+    }
+
+    function startWave() {
+      waveEl.textContent = String(wave).padStart(2, '0');
+      spawnLeft = Math.ceil((4 + wave * 2) * difficultyModes[difficulty].spawnCount);
+      spawnTimer = 0;
+      waveDelay = 0;
+      kills = 0;
+      if (wave % 10 === 0) spawnBoss();
+      if (wave > 1 && wave % 5 === 0) {
+        const newType = types.find(t => t.unlock === wave);
+        if (newType) {
+          toast.innerHTML = `Wave ${wave} · ${newType.name}`;
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+      }
+    }
+
+    function startGame() {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      wave = 1;
+      score = 0;
+      paused = false;
+      awaitingUpgrade = false;
+      Object.keys(abilityTimers).forEach(id => {
+        abilityTimers[id] = 0;
+        abilityCooldowns[id] = 0;
+      });
+      player.maxHp = 100;
+      player.speed = 210;
+      player.damage = 5;
+      player.hp = player.maxHp;
+      player.x = width / 2;
+      player.y = height / 2;
+      enemies = [];
+      projectiles = [];
+      particles = [];
+      overlay.classList.remove('choosing-upgrade');
+      overlay.classList.remove('can-restart');
+      mainMenu.classList.add('hidden');
+      updateHealth();
+      scoreEl.textContent = '0000';
+      startWave();
+      overlay.classList.add('hidden');
+      running = true;
+      last = performance.now();
+      updateAbilityHud();
+      animationFrame = requestAnimationFrame(loop);
+    }
+
+    function endGame() {
+      running = false;
+      paused = false;
+      awaitingUpgrade = false;
+      overlay.classList.remove('can-restart');
+      updateAbilityHud();
+      overlay.classList.remove('choosing-upgrade');
+      document.getElementById('overlayTitle').textContent = 'The Dojo Claims You';
+      document.getElementById('overlayText').textContent = `You reached wave ${wave} and scored ${score.toLocaleString()} points.`;
+      startBtn.textContent = 'Try Again';
+      overlay.classList.remove('hidden');
+    }
+
+    function pauseGame() {
+      if (!running || paused || awaitingUpgrade) return;
+      paused = true;
+      mouse.down = false;
+      Object.keys(keys).forEach(key => keys[key] = false);
+      document.getElementById('overlayTitle').textContent = 'Battle Paused';
+      document.getElementById('overlayText').textContent = `Wave ${wave} · Score ${score.toLocaleString()} · Take a breath.`;
+      startBtn.textContent = 'Resume';
+      overlay.classList.add('can-restart');
+      overlay.classList.remove('hidden');
+      updateAbilityHud();
+    }
+
+    function resumeGame() {
+      if (!running || !paused || awaitingUpgrade) return;
+      paused = false;
+      last = performance.now();
+      overlay.classList.remove('can-restart');
+      overlay.classList.add('hidden');
+      mainMenu.classList.add('hidden');
+      updateAbilityHud();
+    }
+
+    function offerUpgrades() {
+      if (awaitingUpgrade) return;
+      paused = true;
+      awaitingUpgrade = true;
+      mouse.down = false;
+      Object.keys(keys).forEach(key => keys[key] = false);
+      document.getElementById('overlayTitle').textContent = 'Choose Your Reward';
+      document.getElementById('overlayText').textContent = 'Sensi is defeated. Choose one training upgrade to continue.';
+      startBtn.textContent = 'Resume';
+      upgradeChoices.innerHTML = `
+        <button class="upgrade-card" data-upgrade="health"><strong>+10 HP</strong>Increase max health and recover 10 HP.</button>
+        <button class="upgrade-card" data-upgrade="damage"><strong>+10 Damage</strong>Make every shuriken hit harder.</button>
+        <button class="upgrade-card" data-upgrade="speed"><strong>+10 Speed</strong>Move faster around the dojo.</button>
+      `;
+      overlay.classList.remove('can-restart');
+      overlay.classList.add('choosing-upgrade');
+      overlay.classList.remove('hidden');
+      updateAbilityHud();
+    }
+
+    function chooseUpgrade(upgrade) {
+      if (!awaitingUpgrade) return;
+      if (upgrade === 'health') {
+        player.maxHp += 10;
+        player.hp = Math.min(player.maxHp, player.hp + 10);
+        updateHealth();
+      } else if (upgrade === 'damage') {
+        player.damage += 10;
+      } else if (upgrade === 'speed') {
+        player.speed += 10;
+      } else {
+        return;
+      }
+
+      awaitingUpgrade = false;
+      paused = false;
+      overlay.classList.remove('choosing-upgrade');
+      overlay.classList.add('hidden');
+      last = performance.now();
+      updateAbilityHud();
+    }
+
+    function spawnEnemy() {
+      const pool = availableTypes();
+      const type = pool[Math.floor(Math.random() * pool.length)];
+      let x, y, edge = Math.floor(Math.random() * 4);
+      const pad = 40;
+      if (edge === 0) { x = Math.random() * width; y = -pad; }
+      if (edge === 1) { x = width + pad; y = Math.random() * height; }
+      if (edge === 2) { x = Math.random() * width; y = height + pad; }
+      if (edge === 3) { x = -pad; y = Math.random() * height; }
+      enemies.push({
+        x, y, type,
+        hp: Math.ceil((type.hp + Math.floor((wave - type.unlock) / 15)) * difficultyModes[difficulty].enemyHealth),
+        maxHp: Math.ceil((type.hp + Math.floor((wave - type.unlock) / 15)) * difficultyModes[difficulty].enemyHealth),
+        r: type.r,
+        shootTimer: 1 + Math.random() * 2,
+        attackTimer: .8 + Math.random() * 1.2,
+        attackEffect: 0,
+        phase: Math.random() * 6
+      });
+    }
+
+    function spawnBoss() {
+      const tier = wave / 10;
+      const bossHp = Math.ceil((200 + (tier - 1) * 100) * difficultyModes[difficulty].enemyHealth);
+      const bossDamage = 52 + (tier - 1) * 10;
+      const names = ['Sensi', 'Crimson Shogun', 'Jade Monk', 'Shadow Ronin', 'Golden Warlord'];
+      const baseName = names[(tier - 1) % names.length];
+      const bossName = tier <= names.length ? baseName : `${baseName} ${tier}`;
+      const attack = bossAttacks[(tier - 1) % bossAttacks.length];
+      const looks = [
+        { color: '#b8a37a', accent: '#ef4a3a' },
+        { color: '#751f2b', accent: '#efb94d' },
+        { color: '#315f4c', accent: '#b6d779' },
+        { color: '#24283f', accent: '#9b83d6' },
+        { color: '#785327', accent: '#f4df85' }
+      ];
+      const look = looks[(tier - 1) % looks.length];
+      const x = width / 2;
+      const y = -60;
+      enemies.push({
+        x,
+        y,
+        type: {
+          name: bossName,
+          color: look.color,
+          accent: look.accent,
+          speed: 42 + (tier - 1) * 8,
+          unlock: 10,
+          points: 5000 * tier
+        },
+        hp: bossHp,
+        maxHp: bossHp,
+        r: 34,
+        shootTimer: 1.2,
+        attackTimer: 1.1,
+        attackEffect: 0,
+        staffWave: null,
+        phase: 0,
+        boss: true,
+        damage: bossDamage,
+        tier,
+        look: (tier - 1) % looks.length,
+        weapon: attack.weapon
+      });
+      toast.innerHTML = `Wave ${wave} · ${bossName} · ${attack.name}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function shoot(targetX, targetY) {
+      const dx = targetX - player.x, dy = targetY - player.y;
+      const angle = Math.atan2(dy, dx);
+      const shotAngles = abilityTimers.triple > 0 ? [-.16, 0, .16] : [0];
+      shotAngles.forEach(offset => {
+        const shotAngle = angle + offset;
+        projectiles.push({
+          x: player.x + Math.cos(shotAngle) * 22,
+          y: player.y + Math.sin(shotAngle) * 22,
+          vx: Math.cos(shotAngle) * 560,
+          vy: Math.sin(shotAngle) * 560,
+          r: 5,
+          life: 1.2,
+          enemy: false,
+          damage: player.damage * (abilityTimers.power > 0 ? 2 : 1)
+        });
+      });
+    }
+
+    function enemyShoot(enemy, spread = 0, projectileDamage) {
+      const dx = player.x - enemy.x, dy = player.y - enemy.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const angle = Math.atan2(dy, dx) + spread;
+      projectiles.push({
+        x: enemy.x + Math.cos(angle) * enemy.r,
+        y: enemy.y + Math.sin(angle) * enemy.r,
+        vx: Math.cos(angle) * (enemy.boss ? 230 : 170),
+        vy: Math.sin(angle) * (enemy.boss ? 230 : 170),
+        r: 6,
+        life: 4,
+        enemy: true,
+        damage: projectileDamage ?? (enemy.boss ? enemy.damage : 10)
+      });
+    }
+
+    function hitPlayer(damage, invulnerability = .8) {
+      if (player.invulnerable > 0 || player.hp <= 0) return;
+      player.hp = Math.max(0, player.hp - Math.ceil(damage * difficultyModes[difficulty].enemyDamage));
+      player.invulnerable = invulnerability;
+      updateHealth();
+      burst(player.x, player.y, '#ef4a3a', 10);
+      if (player.hp <= 0) endGame();
+    }
+
+    function startBossAttack(boss, distance, angle) {
+      if (boss.weapon === 'shuriken') {
+        enemyShoot(boss, -.22);
+        enemyShoot(boss);
+        enemyShoot(boss, .22);
+      } else if (boss.weapon === 'katana') {
+        const dashSpeed = 470 + boss.tier * 18;
+        boss.dashTime = .42;
+        boss.dashVx = Math.cos(angle) * dashSpeed;
+        boss.dashVy = Math.sin(angle) * dashSpeed;
+        boss.attackAngle = angle;
+        boss.attackEffect = .42;
+      } else if (boss.weapon === 'swords') {
+        boss.attackAngle = angle;
+        boss.attackEffect = .5;
+        const reach = 120 + boss.tier * 8;
+        if (distance <= reach) hitPlayer(boss.damage, 1);
+      } else {
+        const maxRadius = 165 + boss.tier * 12;
+        boss.staffWave = { radius: 24, previousRadius: 24, maxRadius, speed: 280 + boss.tier * 12 };
+        boss.attackEffect = .7;
+      }
+    }
+
+    function startEnemyAttack(enemy, distance, angle) {
+      enemy.attackAngle = angle;
+      if (enemy.type.weapon === 'katana') {
+        enemy.attackEffect = .3;
+        if (distance <= enemy.r + 48) hitPlayer(10, .65);
+      } else if (enemy.type.weapon === 'dual-daggers') {
+        const dashSpeed = 330 + wave * 2;
+        enemy.dashTime = .3;
+        enemy.dashVx = Math.cos(angle) * dashSpeed;
+        enemy.dashVy = Math.sin(angle) * dashSpeed;
+        enemy.attackEffect = .3;
+      } else if (enemy.type.weapon === 'bow') {
+        enemy.attackEffect = .22;
+        enemyShoot(enemy);
+      } else if (enemy.type.weapon === 'club') {
+        enemy.attackEffect = .45;
+        if (distance <= enemy.r + 72) hitPlayer(20, .9);
+      } else if (enemy.type.weapon === 'staff') {
+        enemy.attackEffect = .35;
+        for (const spread of [-.48, -.24, 0, .24, .48]) {
+          enemyShoot(enemy, spread, 12);
+        }
+      }
+    }
+
+    function burst(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 30 + Math.random() * 130;
+        particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: .35 + Math.random()*.35, color, r: 2 + Math.random()*3 });
+      }
+    }
+
+    function loop(now) {
+      if (!running) {
+        animationFrame = 0;
+        return;
+      }
+      if (!paused) {
+        const dt = Math.min((now - last) / 1000, .033);
+        last = now;
+        update(dt);
+      } else {
+        last = now;
+      }
+      draw();
+      animationFrame = requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      Object.keys(abilityTimers).forEach(id => {
+        abilityTimers[id] = Math.max(0, abilityTimers[id] - dt);
+        abilityCooldowns[id] = Math.max(0, abilityCooldowns[id] - dt);
+      });
+      updateAbilityHud();
+
+      let mx = 0, my = 0;
+      if (keys.ArrowLeft || keys.a) mx--;
+      if (keys.ArrowRight || keys.d) mx++;
+      if (keys.ArrowUp || keys.w) my--;
+      if (keys.ArrowDown || keys.s) my++;
+      if (mx || my) {
+        const len = Math.hypot(mx, my);
+        const moveSpeed = player.speed * (abilityTimers.speed > 0 ? 1.5 : 1);
+        player.x += mx / len * moveSpeed * dt;
+        player.y += my / len * moveSpeed * dt;
+      }
+      player.x = Math.min(Math.max(player.r, player.x), width - player.r);
+      player.y = Math.min(Math.max(player.r, player.y), height - player.r);
+
+      const amx = mouse.x - player.x, amy = mouse.y - player.y;
+      if (Math.hypot(amx, amy) > 5) player.angle = Math.atan2(amy, amx);
+      player.fireTimer -= dt;
+      player.invulnerable -= dt;
+      if ((mouse.down || keys[' ']) && player.fireTimer <= 0) {
+        shoot(mouse.down ? mouse.x : player.x + Math.cos(player.angle)*100, mouse.down ? mouse.y : player.y + Math.sin(player.angle)*100);
+        player.fireTimer = .18;
+      }
+
+      if (spawnLeft > 0) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnEnemy();
+          spawnLeft--;
+          spawnTimer = Math.max(.22, .9 - wave * .035);
+        }
+      } else if (enemies.length === 0) {
+        waveDelay += dt;
+        if (waveDelay > 1.7) {
+          wave++;
+          score += 500;
+          scoreEl.textContent = String(score).padStart(4, '0');
+          player.hp = Math.min(player.maxHp, player.hp + 25);
+          updateHealth();
+          startWave();
+        }
+      }
+
+      enemies.forEach(enemy => {
+        const dx = player.x - enemy.x, dy = player.y - enemy.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const angle = Math.atan2(dy, dx);
+        let speed = enemy.type.speed * difficultyModes[difficulty].enemySpeed * (1 + wave * .012);
+        if (enemy.type.unlock === 5) speed *= 1 + Math.sin(performance.now()/180 + enemy.phase)*.18;
+        enemy.attackEffect = Math.max(0, (enemy.attackEffect || 0) - dt);
+
+        if (enemy.boss) {
+          enemy.attackTimer -= dt;
+          if (enemy.dashTime > 0) {
+            enemy.x += enemy.dashVx * dt;
+            enemy.y += enemy.dashVy * dt;
+            enemy.dashTime -= dt;
+          } else {
+            enemy.x += dx / dist * speed * dt;
+            enemy.y += dy / dist * speed * dt;
+          }
+
+          if (enemy.staffWave) {
+            const wave = enemy.staffWave;
+            wave.previousRadius = wave.radius;
+            wave.radius = Math.min(wave.maxRadius, wave.radius + wave.speed * dt);
+            const playerDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+            if (playerDistance + player.r >= wave.previousRadius && playerDistance - player.r <= wave.radius) {
+              hitPlayer(enemy.damage, 1);
+            }
+            if (wave.radius >= wave.maxRadius) enemy.staffWave = null;
+          }
+
+          const attackRange = enemy.weapon === 'shuriken' ? Math.min(width, height) * .75
+            : enemy.weapon === 'katana' ? 360
+              : enemy.weapon === 'swords' ? 150
+                : Math.min(width, height) * .65;
+          if (enemy.attackTimer <= 0 && dist <= attackRange) {
+            startBossAttack(enemy, dist, angle);
+            enemy.attackTimer = Math.max(1.25, 2.8 - enemy.tier * .1);
+          }
+        } else {
+          if (enemy.dashTime > 0) {
+            enemy.x += enemy.dashVx * dt;
+            enemy.y += enemy.dashVy * dt;
+            enemy.dashTime -= dt;
+          } else {
+            enemy.x += dx / dist * speed * dt;
+            enemy.y += dy / dist * speed * dt;
+          }
+
+          enemy.attackTimer -= dt;
+          const attackRange = enemy.type.weapon === 'katana' ? enemy.r + 70
+            : enemy.type.weapon === 'dual-daggers' ? 230
+              : enemy.type.weapon === 'bow' ? Math.min(width, height) * .72
+                : enemy.type.weapon === 'club' ? enemy.r + 105
+                  : Math.min(width, height) * .65;
+          if (enemy.attackTimer <= 0 && dist <= attackRange) {
+            startEnemyAttack(enemy, dist, angle);
+            enemy.attackTimer = enemy.type.weapon === 'staff' ? 2.6
+              : enemy.type.weapon === 'club' ? 2.1
+                : enemy.type.weapon === 'bow' ? 1.8
+                  : enemy.type.weapon === 'dual-daggers' ? 1.6
+                    : 1.5;
+          }
+        }
+
+        if (dist < enemy.r + player.r && player.invulnerable <= 0) {
+          hitPlayer(enemy.boss ? enemy.damage : 10, enemy.boss ? 1.1 : .65);
+        }
+      });
+
+      projectiles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.enemy) {
+          if (Math.hypot(p.x-player.x, p.y-player.y) < p.r + player.r && player.invulnerable <= 0) {
+            p.life = 0;
+            hitPlayer(p.damage || 10);
+          }
+        } else {
+          enemies.forEach(enemy => {
+            if (!enemy.dead && p.life > 0 && Math.hypot(p.x-enemy.x, p.y-enemy.y) < p.r + enemy.r) {
+              p.life = 0;
+              enemy.hp -= p.damage || 1;
+              burst(p.x, p.y, enemy.type.accent, 5);
+              if (enemy.hp <= 0) {
+                enemy.dead = true;
+                score += enemy.type.points;
+                kills++;
+                scoreEl.textContent = String(score).padStart(4, '0');
+                addCoins(enemy.boss ? (enemy.tier <= 2 ? 200 : 500) : 10);
+                burst(enemy.x, enemy.y, enemy.type.accent, 14);
+                if (enemy.boss) offerUpgrades();
+              }
+            }
+          });
+        }
+      });
+
+      if (awaitingUpgrade) {
+        enemies = enemies.filter(e => !e.dead);
+        projectiles = projectiles.filter(p => p.life > 0);
+        return;
+      }
+
+      enemies = enemies.filter(e => !e.dead);
+      projectiles = projectiles.filter(p =>
+        p.life > 0 && p.x > -30 && p.x < width+30 && p.y > -30 && p.y < height+30
+      );
+      particles.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .96; p.vy *= .96; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      drawDojo();
+      enemies.forEach(drawEnemy);
+      drawPlayer();
+      projectiles.forEach(drawProjectile);
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 3);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawDojo() {
+      ctx.fillStyle = '#5b3b2b';
+      ctx.fillRect(0, 0, width, height);
+
+      // Wooden perimeter and raised threshold around the practice floor.
+      ctx.fillStyle = '#7b4b32';
+      ctx.fillRect(0, 0, width, 54);
+      ctx.fillRect(0, height - 34, width, 34);
+      ctx.fillRect(0, 0, 34, height);
+      ctx.fillRect(width - 34, 0, 34, height);
+      ctx.fillStyle = '#3e2a23';
+      ctx.fillRect(0, 48, width, 8);
+      ctx.fillRect(0, height - 39, width, 6);
+
+      // Shoji screens on the far wall and narrow side walls.
+      ctx.fillStyle = '#eee1bd';
+      ctx.fillRect(43, 8, width - 86, 34);
+      ctx.strokeStyle = '#65402f';
+      ctx.lineWidth = 4;
+      for (let x = 43; x <= width - 43; x += 72) {
+        ctx.beginPath();
+        ctx.moveTo(x, 8);
+        ctx.lineTo(x, 42);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(43, 25);
+      ctx.lineTo(width - 43, 25);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ead9b1';
+      ctx.fillRect(0, 62, 26, height - 106);
+      ctx.fillRect(width - 26, 62, 26, height - 106);
+      ctx.strokeStyle = 'rgba(86,53,39,.75)';
+      ctx.lineWidth = 3;
+      for (let y = 62; y < height - 40; y += 46) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(26, y);
+        ctx.moveTo(width - 26, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Tatami mats
+      const matW = 96, matH = 48;
+      ctx.strokeStyle = 'rgba(72,93,55,.42)';
+      ctx.lineWidth = 2;
+      for (let y = 66; y < height - 38; y += matH) {
+        for (let x = 34; x < width - 30; x += matW) {
+          ctx.fillStyle = ((x / matW + y / matH) % 2) ? '#b3a36f' : '#c7b77f';
+          ctx.fillRect(x, y, matW - 3, matH - 3);
+          ctx.strokeRect(x, y, matW - 3, matH - 3);
+        }
+      }
+
+      // Sparring circle and subtle martial-arts crest on the floor.
+      ctx.save();
+      ctx.globalAlpha = .2;
+      ctx.strokeStyle = '#725238';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(width / 2, height / 2 + 10, Math.min(width * .29, height * .38), Math.min(height * .34, width * .28), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(width / 2, height / 2 + 10, Math.min(42, height * .08), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#725238';
+      ctx.font = 'bold 36px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('武', width / 2, height / 2 + 10);
+      ctx.restore();
+
+      // Dojo sign and glowing wall lanterns.
+      ctx.fillStyle = '#4c3025';
+      ctx.fillRect(width / 2 - 84, 48, 168, 7);
+      ctx.fillStyle = '#f2d89a';
+      ctx.fillRect(width / 2 - 61, 58, 122, 34);
+      ctx.strokeStyle = '#78402e';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(width / 2 - 61, 58, 122, 34);
+      ctx.fillStyle = '#8e3029';
+      ctx.font = 'bold 17px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DOJO', width / 2, 75);
+      for (const x of [70, width - 70]) {
+        ctx.fillStyle = '#4c3025';
+        ctx.fillRect(x - 2, 54, 4, 17);
+        ctx.fillStyle = '#e98a3b';
+        ctx.beginPath();
+        ctx.rect(x - 10, 70, 20, 32);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,220,145,.7)';
+        ctx.fillRect(x - 6, 74, 12, 24);
+      }
+    }
+
+    function drawPlayer() {
+      const skin = skins.find(item => item.id === equippedSkin) || skins[0];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(77,226,218,.88)';
+      ctx.fillStyle = 'rgba(77,226,218,.12)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.angle);
+      if (player.invulnerable > 0 && Math.floor(player.invulnerable*12)%2) ctx.globalAlpha = .45;
+      drawHumanoid(skin.body, skin.accent, 1.55, true, 0, null, skin);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = '#12333a';
+      ctx.fillRect(player.x - 20, player.y - 49, 40, 18);
+      ctx.fillStyle = '#ffd34d';
+      ctx.beginPath();
+      ctx.moveTo(player.x - 6, player.y - 31);
+      ctx.lineTo(player.x + 6, player.y - 31);
+      ctx.lineTo(player.x, player.y - 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 11px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('YOU', player.x, player.y - 40);
+      ctx.restore();
+    }
+
+    function drawHumanoid(clothes, accent, scale, playerCharacter = false, bossLook = 0, weapon = null, playerSkin = null) {
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.fillStyle = 'rgba(30,22,18,.28)';
+      ctx.beginPath();
+      ctx.ellipse(-1, 3, 19, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Separate legs, boots, arms, hands and a gi keep the top-down sprite human-shaped.
+      ctx.strokeStyle = '#111826';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-6, -5); ctx.lineTo(-12, -10);
+      ctx.moveTo(-6, 5); ctx.lineTo(-12, 10);
+      ctx.moveTo(-1, -5); ctx.lineTo(3, -12); ctx.lineTo(8, -14);
+      ctx.moveTo(-1, 5); ctx.lineTo(3, 12); ctx.lineTo(8, 14);
+      ctx.stroke();
+      ctx.strokeStyle = clothes;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -5); ctx.lineTo(-12, -10);
+      ctx.moveTo(-6, 5); ctx.lineTo(-12, 10);
+      ctx.moveTo(-1, -5); ctx.lineTo(3, -12); ctx.lineTo(8, -14);
+      ctx.moveTo(-1, 5); ctx.lineTo(3, 12); ctx.lineTo(8, 14);
+      ctx.stroke();
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, -7); ctx.lineTo(-12, -10);
+      ctx.moveTo(-8, 7); ctx.lineTo(-12, 10);
+      ctx.moveTo(3, -12); ctx.lineTo(8, -14);
+      ctx.moveTo(3, 12); ctx.lineTo(8, 14);
+      ctx.stroke();
+
+      ctx.fillStyle = '#18202a';
+      ctx.beginPath();
+      ctx.ellipse(-15, -11, 4.5, 3, -.35, 0, Math.PI*2);
+      ctx.ellipse(-15, 11, 4.5, 3, .35, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e8c39b';
+      ctx.beginPath();
+      ctx.arc(9, -14, 2.2, 0, Math.PI*2);
+      ctx.arc(9, 14, 2.2, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e8c39b';
+      ctx.beginPath();
+      ctx.ellipse(8, -14, 3, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(8, 14, 3, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = clothes;
+      ctx.strokeStyle = '#111826';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-11, -5);
+      ctx.lineTo(-6, -8);
+      ctx.lineTo(3, -7);
+      ctx.lineTo(8, -4);
+      ctx.lineTo(8, 4);
+      ctx.lineTo(3, 7);
+      ctx.lineTo(-6, 8);
+      ctx.lineTo(-11, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e8c39b';
+      ctx.beginPath();
+      ctx.ellipse(5, 0, 3, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#202632';
+      ctx.fillRect(-8, -2, 15, 4);
+      ctx.fillStyle = accent;
+      ctx.fillRect(-1, -2, 3, 4);
+      ctx.strokeStyle = '#f2dfbd';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-5, -6); ctx.lineTo(-1, -1); ctx.lineTo(2, -6);
+      ctx.moveTo(-5, 6); ctx.lineTo(-1, 1); ctx.lineTo(2, 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, -6);
+      ctx.lineTo(-11, -11);
+      ctx.lineTo(-8, -3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head wrap, exposed face and eye face the direction the character is moving.
+      ctx.fillStyle = playerCharacter ? '#172333' : accent;
+      ctx.beginPath();
+      ctx.ellipse(7, 0, 7.5, 7.3, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = '#111826';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#e8c39b';
+      ctx.beginPath();
+      ctx.ellipse(9, 0, 5.4, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#161a20';
+      ctx.beginPath();
+      ctx.arc(12, -1.7, 1.25, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#c98d67';
+      ctx.beginPath();
+      ctx.moveTo(13, 0);
+      ctx.lineTo(17, 1);
+      ctx.lineTo(13, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#161a20';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(10, -4.5);
+      ctx.lineTo(14, -4.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#9b624c';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(10, 3);
+      ctx.lineTo(13, 3);
+      ctx.stroke();
+
+      if (playerCharacter) {
+        const headband = playerSkin?.headband || '#e44b3d';
+        ctx.fillStyle = headband;
+        ctx.fillRect(3, -6, 8, 2.5);
+        ctx.beginPath();
+        ctx.moveTo(4, -5);
+        ctx.lineTo(-7, -13);
+        ctx.lineTo(1, -2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe27a';
+        ctx.fillRect(-6, -1, 13, 2);
+        ctx.fillRect(0, -6, 2, 12);
+        ctx.fillStyle = headband;
+        ctx.beginPath();
+        ctx.moveTo(-8, -5);
+        ctx.lineTo(-16, -9);
+        ctx.lineTo(-12, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-8, 5);
+        ctx.lineTo(-16, 9);
+        ctx.lineTo(-12, 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (bossLook === 1) {
+        ctx.fillStyle = '#f1d392';
+        ctx.beginPath();
+        ctx.moveTo(4, -5); ctx.lineTo(3, -12); ctx.lineTo(8, -7);
+        ctx.moveTo(4, 5); ctx.lineTo(3, 12); ctx.lineTo(8, 7);
+        ctx.closePath();
+        ctx.fill();
+      } else if (bossLook === 2) {
+        ctx.fillStyle = '#1f2922';
+        ctx.beginPath();
+        ctx.ellipse(6, -5, 6, 2.5, -.2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#b7d77a';
+        ctx.beginPath();
+        ctx.arc(8, -7, 2, 0, Math.PI*2);
+        ctx.fill();
+      } else if (bossLook === 3) {
+        ctx.fillStyle = '#171a2a';
+        ctx.beginPath();
+        ctx.ellipse(5, 0, 7, 10, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(2, -8); ctx.lineTo(9, -5);
+        ctx.moveTo(2, 8); ctx.lineTo(9, 5);
+        ctx.stroke();
+      } else if (bossLook === 4) {
+        ctx.fillStyle = '#f4df85';
+        ctx.beginPath();
+        ctx.moveTo(2, -5); ctx.lineTo(-3, -15); ctx.lineTo(7, -7);
+        ctx.lineTo(13, -13); ctx.lineTo(11, -3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (weapon) drawBossWeapon(weapon, accent);
+      ctx.restore();
+    }
+
+    function drawBossWeapon(weapon, accent) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (weapon === 'shuriken') {
+        ctx.save();
+        ctx.translate(9, -14);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#e9e9df';
+        ctx.strokeStyle = '#111826';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const angle = i * Math.PI / 4;
+          const radius = i % 2 === 0 ? 5 : 1.8;
+          const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else if (weapon === 'katana') {
+        ctx.strokeStyle = '#49342c';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(7, -13); ctx.lineTo(13, -17); ctx.stroke();
+        ctx.strokeStyle = '#dce0df';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(12, -17); ctx.lineTo(29, -26); ctx.stroke();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(15, -18); ctx.lineTo(27, -25); ctx.stroke();
+      } else if (weapon === 'dual-daggers') {
+        ctx.strokeStyle = '#49342c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(5, -12); ctx.lineTo(10, -16);
+        ctx.moveTo(5, 12); ctx.lineTo(10, 16);
+        ctx.stroke();
+        ctx.strokeStyle = '#c9d6dc';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(9, -15); ctx.lineTo(22, -24);
+        ctx.moveTo(9, 15); ctx.lineTo(22, 24);
+        ctx.stroke();
+      } else if (weapon === 'bow') {
+        ctx.strokeStyle = '#70472e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(8, -18);
+        ctx.quadraticCurveTo(23, -8, 8, 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#efe4c8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(8, -18);
+        ctx.lineTo(8, 2);
+        ctx.stroke();
+      } else if (weapon === 'club') {
+        ctx.strokeStyle = '#523628';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(6, -13);
+        ctx.lineTo(19, -24);
+        ctx.stroke();
+        ctx.strokeStyle = '#d1b98e';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(17, -23);
+        ctx.lineTo(25, -30);
+        ctx.stroke();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(18, -22);
+        ctx.lineTo(24, -28);
+        ctx.stroke();
+      } else if (weapon === 'swords') {
+        ctx.strokeStyle = '#dce0df';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(6, -13); ctx.lineTo(22, -24);
+        ctx.moveTo(6, 13); ctx.lineTo(22, 24);
+        ctx.stroke();
+        ctx.strokeStyle = '#49342c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(5, -12); ctx.lineTo(10, -16);
+        ctx.moveTo(5, 12); ctx.lineTo(10, 16);
+        ctx.stroke();
+      } else if (weapon === 'staff') {
+        ctx.strokeStyle = '#49342c';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-13, -17); ctx.lineTo(17, 18); ctx.stroke();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-11, -15); ctx.lineTo(15, 16); ctx.stroke();
+        ctx.fillStyle = '#f2dfbd';
+        ctx.beginPath(); ctx.arc(-13, -17, 3.5, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    function drawEnemy(e) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      const ang = Math.atan2(player.y-e.y, player.x-e.x);
+      ctx.rotate(ang);
+      drawHumanoid(e.type.color, e.type.accent, e.r / 13.2, false, e.boss ? e.look : 0, e.boss ? e.weapon : e.type.weapon);
+      ctx.restore();
+
+      if (!e.boss && e.attackEffect > 0 && ['katana', 'dual-daggers', 'club'].includes(e.type.weapon)) {
+        ctx.strokeStyle = e.type.accent;
+        ctx.lineWidth = e.type.weapon === 'club' ? 7 : 4;
+        ctx.globalAlpha = Math.min(1, e.attackEffect * 3);
+        ctx.beginPath();
+        const radius = e.type.weapon === 'club' ? e.r + 28 : e.r + 17;
+        ctx.arc(e.x, e.y, radius, e.attackAngle - .75, e.attackAngle + .75);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      if (e.boss) {
+        if (e.staffWave) {
+          ctx.globalAlpha = Math.max(.15, 1 - e.staffWave.radius / e.staffWave.maxRadius);
+          ctx.strokeStyle = e.type.accent;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.staffWave.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        if (e.attackEffect > 0 && (e.weapon === 'katana' || e.weapon === 'swords')) {
+          ctx.strokeStyle = e.type.accent;
+          ctx.lineWidth = e.weapon === 'swords' ? 8 : 5;
+          ctx.globalAlpha = Math.min(1, e.attackEffect * 3);
+          ctx.beginPath();
+          const radius = e.weapon === 'swords' ? e.r + 45 : e.r + 20;
+          ctx.arc(e.x, e.y, radius, e.attackAngle - .8, e.attackAngle + .8);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        const barW = 110;
+        ctx.fillStyle = 'rgba(17,24,38,.85)';
+        ctx.fillRect(e.x-barW/2, e.y-e.r-28, barW, 9);
+        ctx.fillStyle = '#ef4a3a';
+        ctx.fillRect(e.x-barW/2, e.y-e.r-28, barW*(e.hp/e.maxHp), 9);
+        ctx.fillStyle = '#f7f0dc';
+        ctx.strokeStyle = '#111826';
+        ctx.lineWidth = 3;
+        ctx.font = '900 13px "Trebuchet MS", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeText(`${e.type.name} · ${e.hp}/${e.maxHp}`, e.x, e.y-e.r-34);
+        ctx.fillText(`${e.type.name} · ${e.hp}/${e.maxHp}`, e.x, e.y-e.r-34);
+      } else if (e.maxHp > 1) {
+        ctx.fillStyle = 'rgba(17,24,38,.65)';
+        ctx.fillRect(e.x-e.r, e.y-e.r-9, e.r*2, 4);
+        ctx.fillStyle = e.type.accent;
+        ctx.fillRect(e.x-e.r, e.y-e.r-9, e.r*2*(e.hp/e.maxHp), 4);
+      }
+    }
+
+    function drawProjectile(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(performance.now() / 55 * (p.enemy ? -1 : 1));
+      ctx.fillStyle = p.enemy ? '#edb94a' : '#eef1ed';
+      ctx.strokeStyle = '#111826';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        const radius = i % 2 === 0 ? p.r * 1.8 : p.r * .55;
+        const px = Math.cos(angle) * radius;
+        const py = Math.sin(angle) * radius;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = p.enemy ? '#79591c' : '#69727a';
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r*.38, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('keydown', e => {
+      const ability = abilities.find(item => item.key.toLowerCase() === e.key.toLowerCase());
+      if (ability) {
+        e.preventDefault();
+        if (!e.repeat) activateAbility(ability.id);
+        return;
+      }
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        if (running && !awaitingUpgrade) paused ? resumeGame() : pauseGame();
+        return;
+      }
+      keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true;
+      if (e.key === ' ') e.preventDefault();
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false;
+    });
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    canvas.addEventListener('mousedown', () => mouse.down = true);
+    window.addEventListener('mouseup', () => mouse.down = false);
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const t = e.touches[0];
+      mouse.x = t.clientX - rect.left;
+      mouse.y = t.clientY - rect.top;
+      mouse.down = true;
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const t = e.touches[0];
+      mouse.x = t.clientX - rect.left;
+      mouse.y = t.clientY - rect.top;
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => mouse.down = false);
+    upgradeChoices.addEventListener('click', e => {
+      const card = e.target.closest('[data-upgrade]');
+      if (card) chooseUpgrade(card.dataset.upgrade);
+    });
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    startBtn.addEventListener('click', () => {
+      if (awaitingUpgrade) return;
+      if (paused) resumeGame();
+      else startGame();
+    });
+    authBody.addEventListener('click', event => {
+      const accountButton = event.target.closest('[data-auth-account]');
+      if (accountButton) {
+        selectedLoginAccount = accountButton.dataset.authAccount;
+        renderAuth('login');
+        return;
+      }
+      const action = event.target.closest('[data-auth-action]');
+      if (!action) return;
+      if (action.dataset.authAction === 'create') renderAuth('create');
+      else renderAuth('choose');
+    });
+    authBody.addEventListener('pointerdown', event => {
+      const button = event.target.closest('[data-password-visibility]');
+      if (!button) return;
+      event.preventDefault();
+      setPasswordVisibility(button, true);
+    });
+    authBody.addEventListener('input', event => {
+      if (event.target.matches('input[name="password"]')) updatePasswordRequirements();
+    });
+    authBody.addEventListener('keydown', event => {
+      const button = event.target.closest('[data-password-visibility]');
+      if (!button || (event.key !== ' ' && event.key !== 'Enter')) return;
+      event.preventDefault();
+      setPasswordVisibility(button, true);
+    });
+    authBody.addEventListener('keyup', event => {
+      const button = event.target.closest('[data-password-visibility]');
+      if (button && (event.key === ' ' || event.key === 'Enter')) setPasswordVisibility(button, false);
+    });
+    window.addEventListener('pointerup', hideVisiblePasswords);
+    window.addEventListener('pointercancel', hideVisiblePasswords);
+    window.addEventListener('keyup', event => {
+      if (event.key === ' ' || event.key === 'Enter') hideVisiblePasswords();
+    });
+    window.addEventListener('blur', hideVisiblePasswords);
+    authBody.addEventListener('submit', event => {
+      const form = event.target.closest('[data-auth-mode]');
+      if (!form) return;
+      event.preventDefault();
+      hideVisiblePasswords();
+      submitAuthForm(form);
+    });
+    document.getElementById('menuBtn').addEventListener('click', openMenu);
+    abilityButtons.addEventListener('click', event => {
+      const button = event.target.closest('[data-activate-ability]');
+      if (button) activateAbility(button.dataset.activateAbility);
+    });
+    menuBody.addEventListener('click', event => {
+      const target = event.target.closest('[data-menu-action], [data-menu-page], [data-ability-id], [data-skin-id], [data-difficulty], [data-toggle-controls]');
+      if (!target) return;
+
+      if (target.dataset.menuAction === 'play') {
+        if (running) {
+          mainMenu.classList.add('hidden');
+          resumeGame();
+        } else {
+          startGame();
+        }
+      } else if (target.dataset.menuAction === 'restart') {
+        startGame();
+      } else if (target.dataset.menuPage) {
+        renderMenu(target.dataset.menuPage);
+      } else if (target.dataset.abilityId) {
+        const ability = abilities.find(item => item.id === target.dataset.abilityId);
+        if (!ability || ownedAbilities.has(ability.id) || coins < ability.cost) return;
+        coins -= ability.cost;
+        ownedAbilities.add(ability.id);
+        saveProgress();
+        updateCoinDisplay();
+        updateAbilityHud();
+        renderMenu('shop');
+      } else if (target.dataset.skinId) {
+        const skin = skins.find(item => item.id === target.dataset.skinId);
+        if (!skin) return;
+        if (!ownedSkins.has(skin.id)) {
+          if (coins < skin.cost) return;
+          coins -= skin.cost;
+          ownedSkins.add(skin.id);
+        }
+        equippedSkin = skin.id;
+        saveProgress();
+        updateCoinDisplay();
+        renderMenu('skins');
+      } else if (target.dataset.difficulty) {
+        if (!difficultyModes[target.dataset.difficulty]) return;
+        difficulty = target.dataset.difficulty;
+        saveProgress();
+        renderMenu('settings');
+      } else if (target.hasAttribute('data-toggle-controls')) {
+        showControls = !showControls;
+        applyControlSetting();
+        saveProgress();
+        renderMenu('settings');
+      }
+    });
+
+    resize();
+    updateHealth();
+    updateCoinDisplay();
+    updateAbilityHud();
+    applyControlSetting();
+    renderMenu('home');
+    renderAuth('choose');
+    draw();
+  </script>
+</body>
+</html>
