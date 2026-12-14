@@ -1361,9 +1361,9 @@
       overlay.classList.remove('choosing-upgrade');
       if (victory) {
         achievements.add('wave-50-champion');
-        saveProgress();
+        addCoins(10000);
         document.getElementById('overlayTitle').textContent = 'Victory!';
-        document.getElementById('overlayText').textContent = `You conquered all 50 waves and scored ${score.toLocaleString()} points.`;
+        document.getElementById('overlayText').textContent = `You conquered all 50 waves, scored ${score.toLocaleString()} points, and earned 10,000 coins!`;
         achievementBadge.classList.remove('hidden');
       } else {
         document.getElementById('overlayTitle').textContent = 'The Dojo Claims You';
